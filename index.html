@@ -49,7 +49,7 @@ dialog a.btn{display:block}
 <h1>Find Pampanga Property</h1>
 <p><strong>Live Better. Invest in Pampanga.</strong><br>
 Discover homes and investment opportunities near Clark and New Clark City, in a region where a better lifestyle meets promising growth.</p>
-<a class="btn" href="#list">Tingnan ang mga property</a><a class="btn" href="#inquire">INQUIRE NOW</a>
+<a class="btn" href="#list">View Properties</a><a class="btn" href="#inquire">INQUIRE NOW</a>
 </div>
 </header>
 <div class="filters" id="list">
@@ -141,7 +141,7 @@ const file=p.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
 const ids=videos[`${n}|${p}`];
 const media=ids
 ?ids.split('|').map(id=>{
-const const src=id.startsWith('http')?id+'?playsinline=1&rel=0':`https://www.tiktok.com/player/v1/${id}?music_info=1&description=1&autoplay=0&loop=1&rel=0`;
+const src=id.startsWith('http')?id+'?playsinline=1&rel=0':`https://www.tiktok.com/player/v1/${id}?music_info=1&description=1&autoplay=0&loop=1&rel=0`;
 return `<div class="thumb video"><iframe src="${src}" title="${p} video" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
 }).join('')
 :`<div class="thumb"><span class="soon">${icon}<br>Uploading soon!!!</span><img src="images/${file}.jpg" alt="${p}" loading="lazy" onerror="this.remove()"></div>`;
@@ -169,6 +169,5 @@ $('#em').href=`mailto:jsonvicente@gmail.com?subject=${encodeURIComponent('Inquir
 $('#ask').showModal();
 });
 </script>
-  <script src="https://chatthing.ai/chat-widget.js" type="text/javascript" id="21cc859d-7c57-4480-9dba-c674888d2e76" async defer></script>
 </body>
 </html>
