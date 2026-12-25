@@ -141,7 +141,7 @@ const file=p.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
 const ids=videos[`${n}|${p}`];
 const media=ids
 ?ids.split('|').map(id=>{
-const src=id.startsWith('http')?id+'?playsinline=1&rel=0':`https://www.tiktok.com/player/v1/${id}?music_info=1&description=1&autoplay=1&muted=1`;
+const const src=id.startsWith('http')?id+'?playsinline=1&rel=0':`https://www.tiktok.com/player/v1/${id}?music_info=1&description=1&autoplay=0&loop=1&rel=0`;
 return `<div class="thumb video"><iframe src="${src}" title="${p} video" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
 }).join('')
 :`<div class="thumb"><span class="soon">${icon}<br>Uploading soon!!!</span><img src="images/${file}.jpg" alt="${p}" loading="lazy" onerror="this.remove()"></div>`;
@@ -162,7 +162,7 @@ $('#type').onchange=$('#price').onchange=filter;
 $('#reset').onclick=()=>{$('#type').value=$('#price').value='';filter();};
 document.addEventListener('click',e=>{
 const b=e.target.closest('.ask');if(!b)return;
-const p=b.dataset.p,m=`Hi Jayson, interesado ako sa ${p}.`,q=encodeURIComponent(m);
+const p=b.dataset.p,m=`Hi Jayson, I'm interested in ${p}. Please send me more details.`,q=encodeURIComponent(m);
 $('#who').textContent=p;
 $('#wa').href=`https://wa.me/639924882664?text=${q}`;
 $('#em').href=`mailto:jsonvicente@gmail.com?subject=${encodeURIComponent('Inquiry: '+p)}&body=${q}`;
