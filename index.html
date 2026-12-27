@@ -38,7 +38,7 @@ small{display:block;opacity:.8;margin-top:18px}
 button.btn,.ask{border:0;cursor:pointer;font:600 15px Figtree,Arial,sans-serif}
 .ask{display:block;width:100%;margin-top:4px;background:var(--sun);color:var(--ink);padding:9px;border-radius:8px}
 dialog{border:0;border-radius:14px;width:min(92vw,360px);text-align:center;color:var(--ink)}dialog::backdrop{background:#000a}
-dialog a.btn{display:block}
+dialog a.btn,dialog #ai{display:block;width:calc(100% - 8px)}
 .soon{font-size:1.1rem;font-weight:600;text-align:center}
 </style>
 </head>
@@ -76,7 +76,7 @@ Discover homes and investment opportunities near Clark and New Clark City, in a 
 </div>
 </footer>
 <dialog id="ask"><h3>Inquire Now</h3><p id="who"></p>
-<a class="btn" id="wa">WhatsApp</a><a class="btn" href="viber://chat?number=%2B639924882664">Viber</a><a class="btn" id="em">Email</a><a class="btn" href="https://m.me/jayson.vicente.351">Facebook / Messenger</a><a class="btn" href="https://www.tiktok.com/@bahayatlupaandprinting">TikTok</a><a class="btn" href="https://www.instagram.com/jsonvicente">Instagram</a>
+<button class="btn" id="ai" type="button">🤖 Ask our AI Assistant</button><a class="btn" id="wa">WhatsApp</a><a class="btn" href="viber://chat?number=%2B639924882664">Viber</a><a class="btn" id="em">Email</a><a class="btn" href="https://m.me/jayson.vicente.351">Facebook / Messenger</a><a class="btn" href="https://www.tiktok.com/@bahayatlupaandprinting">TikTok</a><a class="btn" href="https://www.instagram.com/jsonvicente">Instagram</a>
 <form method="dialog"><button class="btn">Close</button></form></dialog>
 <script>
 // Magdagdag o magbura ng property dito. Hiwalayin ang pangalan gamit ang |
@@ -166,9 +166,30 @@ const p=b.dataset.p,m=`Hi Jayson, I'm interested in ${p}. Please send me more de
 $('#who').textContent=p;
 $('#wa').href=`https://wa.me/639924882664?text=${q}`;
 $('#em').href=`mailto:jsonvicente@gmail.com?subject=${encodeURIComponent('Inquiry: '+p)}&body=${q}`;
+inquiry=m;
 $('#ask').showModal();
 });
+// AI chat (Chat Thing)
+let inquiry='';
+function openAI(message){
+if(!window.chatThing){alert('The AI chat is still loading. Please try again in a few seconds.');return;}
+window.chatThing.show();
+if(message)window.chatThing.sendMessage(message);
+}
+$('#ai').onclick=()=>{$('#ask').close();openAI(inquiry);};
 </script>
-  <script src="https://chatthing.ai/chat-widget.js" type="text/javascript" id="21cc859d-7c57-4480-9dba-c674888d2e76" async defer></script>
+<!-- Chat callout + Chat Thing widget -->
+<style>
+.chat-assist-wrap{position:fixed;right:16px;bottom:96px;z-index:9998;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;animation:taas-baba 1.8s ease-in-out infinite}
+.chat-assist-img{width:100px;height:100px;border-radius:50%;object-fit:cover;border:4px solid #f59e0b;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.chat-assist-text{max-width:150px;text-align:center;background:#f59e0b;color:#111827;font-size:13px;font-weight:700;line-height:1.3;padding:7px 12px;border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+@keyframes taas-baba{50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.chat-assist-wrap{animation:none}}
+</style>
+<div class="chat-assist-wrap" onclick="openAI()" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openAI()" aria-label="Chat with our AI assistant">
+  <img src="avatar.gif?v=2" alt="" class="chat-assist-img">
+  <span class="chat-assist-text">Chat with our AI assistant 👇</span>
+</div>
+<script src="https://chatthing.ai/chat-widget.js" type="text/javascript" id="21cc859d-7c57-4480-9dba-c674888d2e76" async defer></script>
 </body>
 </html>
