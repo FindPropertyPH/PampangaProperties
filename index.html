@@ -46,7 +46,7 @@ dialog a.btn,dialog #ai{display:block;width:calc(100% - 8px)}
 .view{display:block;width:100%;margin-top:8px;background:var(--leaf);color:#fff;border:0;border-radius:8px;padding:9px;cursor:pointer;font:600 15px Figtree,Arial,sans-serif}
 #booking{width:min(96vw,820px);max-height:92vh;padding:16px}
 #bform{max-width:420px;margin:auto;text-align:left}
-#bform input:not([type=checkbox]),#bform textarea{display:block;width:100%;margin:4px 0 12px;padding:10px;font:inherit;border:1px solid #9bb5ab;border-radius:8px}
+#bform input:not([type=checkbox]),#bform textarea,#bform select{display:block;width:100%;margin:4px 0 12px;padding:10px;font:inherit;border:1px solid #9bb5ab;border-radius:8px}
 #bform .agree{display:flex;gap:8px;font-size:14px;margin-bottom:12px}
 #bform .btn{display:block;width:100%}
 #cal iframe{width:100%;height:600px;border:0}
@@ -81,7 +81,7 @@ Discover homes and investment opportunities near Clark and New Clark City, in a 
 <a class="btn" href="https://m.me/jayson.vicente.351">Messenger</a>
 <a class="btn" href="https://www.tiktok.com/@bahayatlupaandprinting">TikTok</a>
 <a class="btn" href="https://www.instagram.com/jsonvicente">Instagram</a>
-<small>PRC: 24-0156 | DHSUD: 24-2105<br>
+<small>PRC: 24-0156 | DHSUD: 24-2105 | Version: BOOKING-2<br>
 <strong>Prices, down payments, reservation fees and availability depend on the developer and may change. Please inquire first for the latest details.</strong></small>
 </div>
 </footer>
@@ -212,46 +212,73 @@ if(message)window.chatThing.sendMessage(message);
 $('#ai').onclick=()=>{$('#ask').close();openAI(inquiry);};
 </script>
 <dialog id="booking">
-<h3>Schedule a Site Viewing</h3><p id="bprop"></p>
+<h3>Schedule a Site Viewing</h3>
 <form id="bform">
-<label>Full name *<input name="name" required autocomplete="name"></label>
+<label>Property *<select id="pick" required><option value="">Choose a property</option></select></label>
+<label>Full name *<input name="full_name" required autocomplete="name"></label>
 <label>Mobile number *<input name="phone" type="tel" required autocomplete="tel" pattern="[0-9+\(\) \-]{7,20}"></label>
 <label>Email *<input name="email" type="email" required autocomplete="email"></label>
+<label>Viewing date *<input name="viewing_date" id="vdate" type="date" required></label>
+<label>Time *<select name="slot" required><option value="">Choose a time</option><option value="08:00">8:00 AM</option><option value="10:00">10:00 AM</option><option value="13:00">1:00 PM</option><option value="15:00">3:00 PM</option></select></label>
 <label>Message (optional)<textarea name="message" rows="2"></textarea></label>
 <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <label class="agree"><input type="checkbox" required> <span>I agree that my details will be used to arrange my site viewing.</span></label>
-<button class="btn" id="next">Next: choose date and time</button>
+<button class="btn" id="next">Book site viewing</button>
 </form>
-<div id="cal" hidden><p id="bnote"></p><div id="frame"></div></div>
+<p id="bnote" role="status"></p><div id="alts"></div>
 <button type="button" class="btn" id="bclose">Close</button>
 </dialog>
 <script>
-// Site viewing: details go to Make.com, then the Google Calendar booking page opens
+// Site viewing: Make.com checks the calendar, books, and replies BOOKED or UNAVAILABLE
 const HOOK='https://hook.us2.make.com/ie5ghfnr9tnmgqb2iqwfm0pareudl2s6';
-const CAL='https://calendar.google.com/calendar/appointments/schedules/AcZssZ1wBdD78ScpUyPWgSrit0I54-Cjea2yXxlj7npgSwHQiaO3E37R6G8NdOCRMASTw3WPPh5p4yQc?gv=true';
-let property='';
+const TIMES={'08:00':'8:00 AM','10:00':'10:00 AM','13:00':'1:00 PM','15:00':'3:00 PM'};
 const box=id=>document.getElementById(id);
-document.addEventListener('click',e=>{
-const v=e.target.closest('.view');if(!v)return;
-property=v.dataset.p;box('bprop').textContent=property;
-box('bform').hidden=false;box('cal').hidden=true;box('frame').innerHTML='';
-box('booking').showModal();
-});
+const views=[...document.querySelectorAll('.view')];
+views.forEach(v=>box('pick').add(new Option(v.dataset.p,v.dataset.p)));
+// Listings at the same site share one name, so they can be viewed 2 hours apart
+function siteOf(name){
+const dev=views.find(v=>v.dataset.p===name).closest('section').querySelector('h2').textContent;
+return ['Hamana Homes','White Plains','Phirst Park','The Grove at LakeShore'].includes(dev)?dev
+:/Xevera (Mabalacat|Prestige)/.test(name)?'Xevera Mabalacat'
+:/Claremont/.test(name)?'Claremont'
+:/Ravenna/.test(name)?'Ravenna':name;
+}
+function openBooking(name){
+box('pick').value=name;box('bnote').textContent='';box('alts').innerHTML='';box('bform').hidden=false;
+const t=new Date(Date.now()+86400000);
+box('vdate').min=new Date(t-t.getTimezoneOffset()*60000).toISOString().slice(0,10);
+if(!box('booking').open)box('booking').showModal();
+}
+document.addEventListener('click',e=>{const v=e.target.closest('.view');if(v)openBooking(v.dataset.p);});
 box('bclose').onclick=()=>box('booking').close();
+box('booking').onclose=()=>{if(location.hash==='#book')history.replaceState(null,'',location.pathname+location.search);};
+// A link ending in #book opens this form (used by the chat bot)
+const fromLink=()=>{if(location.hash==='#book')openBooking('');};
+addEventListener('hashchange',fromLink);fromLink();
 box('bform').onsubmit=async e=>{
 e.preventDefault();
-const d=new FormData(box('bform'));
+const d=new FormData(box('bform')),name=box('pick').value;
 if(d.get('website'))return;
-d.delete('website');d.set('property',property);d.set('page',location.href);d.set('submitted_at',new Date().toISOString());
-const btn=box('next');btn.disabled=true;btn.textContent='Sending...';
-let sent=false;
-try{sent=(await fetch(HOOK,{method:'POST',body:new URLSearchParams(d),signal:AbortSignal.timeout(10000)})).ok;}catch(err){}
-btn.disabled=false;btn.textContent='Next: choose date and time';
-box('bnote').textContent=sent
-?'Details received. Now pick your date and time below, using the same name and email. Your viewing is booked only after you confirm it in the calendar.'
-:'We could not confirm that your details were sent. You can still book below, and please also message us at +63 992 488 2664.';
-box('bform').hidden=true;box('cal').hidden=false;
-box('frame').innerHTML=`<iframe src="${CAL}" title="Choose a date and time"></iframe>`;
+d.delete('website');d.set('project',siteOf(name));d.set('unit',name);
+const btn=box('next');btn.disabled=true;btn.textContent='Checking the calendar...';box('bnote').textContent='';box('alts').innerHTML='';
+let r={};
+try{r=JSON.parse(await(await fetch(HOOK,{method:'POST',body:new URLSearchParams(d),signal:AbortSignal.timeout(30000)})).text());}catch(err){}
+btn.disabled=false;btn.textContent='Book site viewing';
+if(r.status==='BOOKED'){
+box('bform').hidden=true;
+box('bnote').textContent=`Booked! Your site viewing for ${name} is on ${d.get('viewing_date')}, ${TIMES[d.get('slot')]}. We will contact you to confirm the meeting place.`;
+box('bform').reset();
+}else if(r.status==='UNAVAILABLE'){
+box('bnote').textContent=`${TIMES[d.get('slot')]} is not available on that date. Tap another time and we will book it if it is free, or choose another date.`;
+for(const [value,label] of Object.entries(TIMES)){
+if(value===d.get('slot'))continue;
+const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=label;
+b.onclick=()=>{box('bform').elements.slot.value=value;box('bform').requestSubmit();};
+box('alts').append(b);
+}
+}else{
+box('bnote').textContent='We could not confirm your booking. Please message us at +63 992 488 2664 before trying again.';
+}
 };
 </script>
 <!-- Chat callout + Chat Thing widget -->
