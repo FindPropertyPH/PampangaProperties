@@ -81,7 +81,7 @@ Discover homes and investment opportunities near Clark and New Clark City, in a 
 <a class="btn" href="https://m.me/jayson.vicente.351">Messenger</a>
 <a class="btn" href="https://www.tiktok.com/@bahayatlupaandprinting">TikTok</a>
 <a class="btn" href="https://www.instagram.com/jsonvicente">Instagram</a>
-<small>PRC: 24-0156 | DHSUD: 24-2105 | Version: BOOKING-3<br>
+<small>PRC: 24-0156 | DHSUD: 24-2105 | Version: BOOKING-4<br>
 <strong>Prices, down payments, reservation fees and availability depend on the developer and may change. Please inquire first for the latest details.</strong></small>
 </div>
 </footer>
@@ -229,8 +229,8 @@ $('#ai').onclick=()=>{$('#ask').close();openAI(inquiry);};
 <button type="button" class="btn" id="bclose">Close</button>
 </dialog>
 <script>
-// Site viewing: Make.com checks the calendar, books, and replies BOOKED or UNAVAILABLE
-const HOOK='https://hook.us2.make.com/ie5ghfnr9tnmgqb2iqwfm0pareudl2s6';
+// Site viewing: Google Apps Script checks the calendar, books, and replies BOOKED or UNAVAILABLE
+const HOOK='https://script.google.com/macros/s/AKfycbwVWVnfoCPEb34o6Z8sWDPsthky43l3B-g41PDrzLCIafrA7ZreA7ottS68O6O0qJQEPQ/exec';
 const TIMES={'08:00':'8:00 AM','10:00':'10:00 AM','13:00':'1:00 PM','15:00':'3:00 PM'};
 const box=id=>document.getElementById(id);
 const views=[...document.querySelectorAll('.view')];
@@ -243,11 +243,27 @@ return ['Hamana Homes','White Plains','Phirst Park','The Grove at LakeShore'].in
 :/Claremont/.test(name)?'Claremont'
 :/Ravenna/.test(name)?'Ravenna':name;
 }
+// Grey out the times already taken for the chosen date and property
+let check=0;
+async function showTaken(){
+const sel=box('bform').elements.slot,date=box('vdate').value,name=box('pick').value,id=++check;
+const set=taken=>{for(const o of sel.options){if(!o.value)continue;o.disabled=taken.includes(o.value);o.text=TIMES[o.value]+(o.disabled?' (taken)':'');}if(sel.selectedOptions[0].disabled)sel.value='';};
+set([]);
+if(!date||!name)return;
+sel.disabled=true;sel.options[0].text='Checking available times...';
+let taken=[];
+try{taken=(await(await fetch(`${HOOK}?date=${date}&project=${encodeURIComponent(siteOf(name))}`,{signal:AbortSignal.timeout(15000)})).json()).taken||[];}catch(err){}
+if(id!==check)return;
+sel.disabled=false;sel.options[0].text=taken.length===4?'Fully booked, choose another date':'Choose a time';
+set(taken);
+}
+box('vdate').onchange=box('pick').onchange=showTaken;
 function openBooking(name){
 box('pick').value=name;box('bnote').textContent='';box('alts').innerHTML='';box('bform').hidden=false;
 const t=new Date(Date.now()+86400000);
 box('vdate').min=new Date(t-t.getTimezoneOffset()*60000).toISOString().slice(0,10);
 if(!box('booking').open)box('booking').showModal();
+showTaken();
 }
 document.addEventListener('click',e=>{const v=e.target.closest('.view');if(v)openBooking(v.dataset.p);});
 box('bclose').onclick=()=>box('booking').close();
@@ -269,9 +285,10 @@ box('bform').hidden=true;
 box('bnote').textContent=`Booked! Your site viewing for ${name} is on ${d.get('viewing_date')}, ${TIMES[d.get('slot')]}. We will contact you to confirm the meeting place.`;
 box('bform').reset();
 }else if(r.status==='UNAVAILABLE'){
+await showTaken();
 box('bnote').textContent=`${TIMES[d.get('slot')]} is not available on that date. Tap another time and we will book it if it is free, or choose another date.`;
 for(const [value,label] of Object.entries(TIMES)){
-if(value===d.get('slot'))continue;
+if(value===d.get('slot')||box('bform').querySelector(`option[value="${value}"]`).disabled)continue;
 const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=label;
 b.onclick=()=>{box('bform').elements.slot.value=value;box('bform').requestSubmit();};
 box('alts').append(b);
